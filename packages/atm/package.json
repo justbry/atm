@@ -1,6 +1,6 @@
 {
 	"name": "tfd",
-	"version": "0.12.0",
+	"version": "0.12.1",
 	"private": true,
 	"license": "SEE LICENSE IN LICENSING.md",
 	"type": "module",
@@ -42,7 +42,8 @@
 		"test": "bun test tests",
 		"ts": "tsc --noEmit",
 		"fixtures": "bun ./fixtures/generate.ts",
-		"schema": "bun ./schema/build.ts",
+		"schema": "bun ./schema/build.ts && bun ./schema/validators-build.ts",
+		"validators": "bun ./schema/validators-build.ts",
 		"model": "bun ./model/build.ts",
 		"stripe-spec": "bun ./schema/stripe/build.ts",
 		"scenarios": "bun ./src/bin.ts scenarios",

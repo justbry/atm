@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 import { createPrivateKey, createPublicKey, sign, verify } from "node:crypto";
-import { Ajv2020, type ValidateFunction } from "ajv/dist/2020.js";
 import type {
 	AtmPublicKeys,
 	AtmSigner,
@@ -127,15 +126,4 @@ export const verifyBytes = (
 	return verify(null, encoder.encode(text), key, bytes)
 		? "ok"
 		: "bad_signature";
-};
-
-/** A shape check from one of `schema/`'s signed-document schemas, compiled on first use. */
-export const shapeCheck = (
-	schema: Record<string, unknown>,
-): ((value: unknown) => boolean) => {
-	let check: ValidateFunction | null = null;
-	return (value) => {
-		check ??= new Ajv2020({ strict: false }).compile(schema);
-		return check(value);
-	};
 };

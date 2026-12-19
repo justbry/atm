@@ -2,6 +2,16 @@
 
 The sections for past releases keep the name the engine had then, `atm`.
 
+## Moving to 0.12.1 from 0.12.0
+
+A fix, no behaviour change: the validators are precompiled, so nothing in the library generates code at run time, and it is safe on Cloudflare Workers. The pin moves to `tfd-v0.12.1` (asset `tfd-0.12.1.tgz`), keeping the dependency key `atm`. Nothing is required of a caller, and no public type, schema or message changed.
+
+- **What was wrong.** `dist/index.js` bundled Ajv and called `new Ajv2020(...).compile(schema)` on first use, which builds the validator with `new Function`. A Cloudflare Worker allows code generation only while it starts, so `validateMenu`, `resolvePolicy`, `validateEvent`, `verifyReceipt` and `verifySeals` threw `EvalError: Code generation from strings disallowed for this context` when first called inside a request (a Durable Object that imports tfd in its constructor is the case that hit it).
+- **What changed.** Ajv's standalone output for the menu, policy, receipt (v1 and v2), seal, envelope and 32 payload schemas is generated at build time (`bun schema/validators-build.ts`, files in `src/generated/`, committed) and imported; the Ajv compiler is no longer in `dist/index.js`. The validators accept and refuse exactly what they did, with the same error paths and messages: `tests/validators-parity.test.ts` compares them with Ajv's own `compile` over about 300,000 documents (valid ones and every one-step mutation of them).
+- **You can drop** a catch around `validateMenu` that turned the `EvalError` into "feature off".
+- **Editing a schema** now needs `just validators` (or `just schema`) in `packages/atm` to regenerate; the parity test fails on stale files.
+- **Still compiled at run time (not shipped in the tarball):** the CLI bundle `dist/atm.js` compiles the KPI, model and scenario-parameter schemas with Ajv. It is not part of the package, and it is not a Worker bundle.
+
 ## Moving to 0.12.0 from 0.11.1
 
 B4 Uni as its own merchant (#105, #108, #109) and promissory notes with Pay later (#106, #107). The pin moves to `tfd-v0.12.0` (asset `tfd-0.12.0.tgz`), keeping the dependency key `atm`. A caller that changes nothing validates, publishes, checks out and books as on 0.11.1, except for the types:

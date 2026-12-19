@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
+
+import {
+	receiptV1 as isSignedV1,
+	receiptV2 as isSignedV2,
+} from "../generated/shape.validator.js";
 import type {
 	AtmEvent,
 	AtmPublicKeys,
@@ -9,14 +14,7 @@ import type {
 	ReceiptVerdict,
 	TfdReceiptV2,
 } from "../types.js";
-import { receiptSchema, receiptV2Schema } from "./schemas.js";
-import {
-	isInstant,
-	keyUse,
-	shapeCheck,
-	signBytes,
-	verifyBytes,
-} from "./sign.js";
+import { isInstant, keyUse, signBytes, verifyBytes } from "./sign.js";
 import { canonicalize, sha256Hex } from "./util.js";
 
 /**
@@ -109,9 +107,6 @@ export const signReceipt = (
 	key_id: signer.keyId,
 	sig: signBytes(canonicalize(receipt), signer),
 });
-
-const isSignedV1 = shapeCheck(receiptSchema);
-const isSignedV2 = shapeCheck(receiptV2Schema);
 
 /** The receipt's `v`, read without trusting its shape. */
 const versionOf = (signed: unknown): unknown =>

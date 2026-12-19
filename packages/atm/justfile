@@ -45,9 +45,14 @@ golden:
 fixtures *args:
     bun ./fixtures/generate.ts {{args}}
 
-# Regenerate the envelope DDL and payload schema index
+# Regenerate the envelope DDL, the payload schema index and the precompiled validators (src/generated/)
 schema:
     bun ./schema/build.ts
+    bun ./schema/validators-build.ts
+
+# Regenerate only the precompiled Ajv validators after editing a schema file (the parity test fails when they are stale)
+validators:
+    bun ./schema/validators-build.ts
 
 # Regenerate the Stripe mapping index after editing a mapping file
 mappings:

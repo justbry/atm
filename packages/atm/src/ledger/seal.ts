@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+
+import { seal as matchesSchema } from "../generated/shape.validator.js";
 import type {
 	AtmEvent,
 	AtmPublicKeys,
@@ -8,8 +10,7 @@ import type {
 	SealOfInput,
 	SealReport,
 } from "../types.js";
-import { sealSchema } from "./schemas.js";
-import { keyUse, shapeCheck, signBytes, verifyBytes } from "./sign.js";
+import { keyUse, signBytes, verifyBytes } from "./sign.js";
 import { canonicalize, sha256Hex } from "./util.js";
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -92,8 +93,6 @@ export const signSeal = (seal: AtmSeal, signer: AtmSigner): AtmSignedSeal => ({
 	key_id: signer.keyId,
 	sig: signBytes(canonicalize(seal), signer),
 });
-
-const matchesSchema = shapeCheck(sealSchema);
 
 /** The schema, plus what it cannot say: `event_ids` strictly increasing (sorted, no repeat) and as many as `events`. */
 const isSignedSeal = (value: unknown): value is AtmSignedSeal => {

@@ -1,48 +1,31 @@
-import {
-	Ajv2020,
-	type ErrorObject,
-	type ValidateFunction,
-} from "ajv/dist/2020.js";
+import * as generated from "../generated/ledger.validator.js";
 import type { AtmEvent, AtmValidation, AtmValidationError } from "../types.js";
+import type {
+	CompiledValidator,
+	ValidationErrorObject,
+} from "./compiled-validator.js";
 import { ulidTime } from "./ids.js";
-import { envelopeSchema, payloadSchemas } from "./schemas.js";
 import { decimalToUnits, localDate } from "./util.js";
 
-const DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?Z$/;
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** The envelope and the 32 payload schemas, compiled at build time (`src/generated/ledger.validator.ts`). */
+const compile = (): {
+	envelope: CompiledValidator;
+	payloads: Map<string, CompiledValidator>;
+} => compiled;
 
-let compiled: {
-	envelope: ValidateFunction;
-	payloads: Map<string, ValidateFunction>;
-} | null = null;
-
-const compile = () => {
-	if (compiled) return compiled;
-	const ajv = new Ajv2020({ allErrors: true, strict: false });
-	ajv.addFormat(
-		"date-time",
-		(s) => DATE_TIME.test(s) && !Number.isNaN(Date.parse(s)),
-	);
-	ajv.addFormat(
-		"date",
-		(s) =>
-			DATE.test(s) &&
-			!Number.isNaN(Date.parse(`${s}T00:00:00Z`)) &&
-			new Date(`${s}T00:00:00Z`).toISOString().startsWith(s),
-	);
-	ajv.addFormat("decimal", /^-?\d+(\.\d+)?$/);
-	compiled = {
-		envelope: ajv.compile(envelopeSchema),
-		payloads: new Map(
-			Object.entries(payloadSchemas).map(([t, s]) => [t, ajv.compile(s)]),
-		),
-	};
-	return compiled;
+const compiled = {
+	envelope: generated.envelope as CompiledValidator,
+	payloads: new Map<string, CompiledValidator>(
+		Object.entries(generated.payloadValidators) as [
+			string,
+			CompiledValidator,
+		][],
+	),
 };
 
 const fromAjv = (
 	prefix: string,
-	errors: ErrorObject[] | null | undefined,
+	errors: ValidationErrorObject[] | null | undefined,
 ): AtmValidationError[] =>
 	(errors ?? []).map((e) => ({
 		path: `${prefix}${e.instancePath}`,
