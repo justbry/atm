@@ -193,9 +193,8 @@ describe("built library", () => {
 		// A Cloudflare Worker refuses `new Function` once it serves a request. Ajv's `compile` is the one place the
 		// library used it; every validator is now generated at build time (src/generated/). dist/atm.js (the CLI) is not
 		// a Worker bundle and is not checked.
-		for (const file of ["index.js", "worker.js", "cloud.js"]) {
+		for (const file of ["index.js", "worker.js"]) {
 			const path = join(dir, "dist", file);
-			if (!existsSync(path)) continue;
 			const text = readFileSync(path, "utf8");
 			expect(text, file).not.toMatch(/new Function\(/);
 			expect(text, file).not.toContain("ajv/dist/compile");

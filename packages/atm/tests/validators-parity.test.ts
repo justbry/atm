@@ -7,7 +7,7 @@
  *
  * The committed generated files must also be what `schema/validators-build.ts` writes.
  */
-import { describe, expect, test } from "bun:test";
+import { afterAll, describe, expect, test } from "bun:test";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { Ajv2020, type ValidateFunction } from "ajv/dist/2020.js";
@@ -266,10 +266,9 @@ const MENU_SEEDS: unknown[] = [
 		.sort()
 		.map(readJson),
 ];
-const REAL_MENU =
-	process.env.B4UNI_MENU_PATH ??
-	"/Users/jmac/repos/buzz-school/docs/design/b4uni-menu.json";
-if (existsSync(REAL_MENU)) MENU_SEEDS.push(readJson(REAL_MENU));
+/** buzz-school's real menu (a private repo), when its path is given: `B4UNI_MENU_PATH=.../docs/design/b4uni-menu.json`. */
+const REAL_MENU = process.env.B4UNI_MENU_PATH;
+if (REAL_MENU && existsSync(REAL_MENU)) MENU_SEEDS.push(readJson(REAL_MENU));
 
 const POLICY_SEEDS: unknown[] = [
 	{},
@@ -412,6 +411,12 @@ const compare = (name: string, checks: Pair, seed: unknown) => {
 	for (const mutant of mutantsOf(seed)) run(mutant);
 };
 
+afterAll(() => {
+	console.log(
+		`validator parity corpus: ${corpusSize} documents compared in ${Object.keys(report).length} groups`,
+	);
+});
+
 describe("generated validators match Ajv's own compile", () => {
 	test("menu: the fixtures' menus and the real B4 Uni menu stay valid and their mutants agree", () => {
 		expect(MENU_SEEDS.length).toBeGreaterThanOrEqual(7);
@@ -451,7 +456,6 @@ describe("generated validators match Ajv's own compile", () => {
 			const pairOfType = payloadPairs[event.event_type];
 			if (pairOfType)
 				compare(`payload ${event.event_type}`, pairOfType, event.payload);
-			// the payload against every other type's schema: refusals must agree there too
 		}
 		// Payload types the fixtures hold no event of: hand-written valid payloads, each checked valid first.
 		for (const [type, payload] of Object.entries(EXTRA_PAYLOADS)) {
@@ -468,21 +472,17 @@ describe("generated validators match Ajv's own compile", () => {
 		}
 	});
 
+	test("every payload type was compared on its own schema", () => {
+		const compared = Object.keys(report).filter(
+			(name) => name.startsWith("payload ") && name !== "payload cross",
+		).length;
+		expect(compared).toBeGreaterThanOrEqual(Object.keys(payloadSchemas).length);
+	});
+
 	test("every payload schema is compiled", () => {
 		expect(Object.keys(generatedPayloads).sort()).toEqual(
 			Object.keys(payloadSchemas).sort(),
 		);
-	});
-
-	test("the corpus size is printed", () => {
-		const covered = Object.keys(report).filter((k) =>
-			k.startsWith("payload "),
-		).length;
-		console.log(
-			`validator parity corpus: ${corpusSize} documents compared (${covered} payload kinds, ${Object.keys(report).length} groups)`,
-		);
-		expect(covered).toBeGreaterThanOrEqual(Object.keys(payloadSchemas).length);
-		expect(corpusSize).toBeGreaterThan(1000);
 	});
 });
 

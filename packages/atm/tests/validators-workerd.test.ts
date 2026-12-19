@@ -27,9 +27,7 @@ import { testKeys, testSigner } from "./signing-keys.js";
 import { workerOptions } from "./worker-fixture/miniflare.js";
 
 const DIST_MODULE = "tfd-index.js";
-const REAL_MENU =
-	process.env.B4UNI_MENU_PATH ??
-	"/Users/jmac/repos/buzz-school/docs/design/b4uni-menu.json";
+const REAL_MENU = process.env.B4UNI_MENU_PATH;
 const FIXTURE_MENU = join(
 	import.meta.dir,
 	"../fixtures/billing/menu/b4uni-merchant.json",
@@ -66,7 +64,10 @@ export default {
 `;
 
 const menu = JSON.parse(
-	readFileSync(existsSync(REAL_MENU) ? REAL_MENU : FIXTURE_MENU, "utf8"),
+	readFileSync(
+		REAL_MENU && existsSync(REAL_MENU) ? REAL_MENU : FIXTURE_MENU,
+		"utf8",
+	),
 );
 const badMenu = { ...menu, currency: "US", extra: true };
 const policy = { revenueShare: { percent: 12.5 }, giftSessionMonths: 3 };

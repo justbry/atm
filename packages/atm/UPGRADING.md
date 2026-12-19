@@ -10,7 +10,7 @@ A fix, no behaviour change: the validators are precompiled, so nothing in the li
 - **What changed.** Ajv's standalone output for the menu, policy, receipt (v1 and v2), seal, envelope and 32 payload schemas is generated at build time (`bun schema/validators-build.ts`, files in `src/generated/`, committed) and imported; the Ajv compiler is no longer in `dist/index.js`. The validators accept and refuse exactly what they did, with the same error paths and messages: `tests/validators-parity.test.ts` compares them with Ajv's own `compile` over about 300,000 documents (valid ones and every one-step mutation of them).
 - **You can drop** a catch around `validateMenu` that turned the `EvalError` into "feature off".
 - **Editing a schema** now needs `just validators` (or `just schema`) in `packages/atm` to regenerate; the parity test fails on stale files.
-- **Still compiled at run time (not shipped in the tarball):** the CLI bundle `dist/atm.js` compiles the KPI, model and scenario-parameter schemas with Ajv. It is not part of the package, and it is not a Worker bundle.
+- **Still compiled at run time (not in the tarball):** the CLI bundle `dist/atm.js` and the workspace-only `tfd/scenarios` subpath (`src/scenario/api.ts`, which pulls in `kpis.ts` and `params.ts`) compile the KPI, model and scenario-parameter schemas with Ajv. Neither is shipped, and neither is a Worker bundle.
 
 ## Moving to 0.12.0 from 0.11.1
 
