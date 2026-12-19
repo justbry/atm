@@ -189,6 +189,20 @@ describe("built library", () => {
 		]);
 	}, 60_000);
 
+	test("the library bundles run no code generation: no `new Function` and no Ajv compiler", () => {
+		// A Cloudflare Worker refuses `new Function` once it serves a request. Ajv's `compile` is the one place the
+		// library used it; every validator is now generated at build time (src/generated/). dist/atm.js (the CLI) is not
+		// a Worker bundle and is not checked.
+		for (const file of ["index.js", "worker.js"]) {
+			const path = join(dir, "dist", file);
+			const text = readFileSync(path, "utf8");
+			expect(text, file).not.toMatch(/new Function\(/);
+			expect(text, file).not.toContain("ajv/dist/compile");
+			expect(text, file).not.toMatch(/class Ajv\b/);
+			expect(text, file).not.toMatch(/\bnew (?:Ajv|Ajv2020)\(/);
+		}
+	});
+
 	test("runs under Bun with no node_modules", () => {
 		expect(JSON.parse(run(["bun", "consumer.mjs"]))).toEqual(expected);
 	});

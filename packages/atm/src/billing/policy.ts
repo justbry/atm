@@ -1,5 +1,5 @@
-import { Ajv2020 } from "ajv/dist/2020.js";
-import policySchema from "../../schema/catalog/policy.v1.json";
+import { policy as generatedPolicy } from "../generated/policy.validator.js";
+import type { CompiledValidator } from "../ledger/compiled-validator.js";
 import { hundredthsOf } from "./share.js";
 import type { BillingPolicy } from "./types.js";
 
@@ -36,7 +36,8 @@ export const commandOrg = (policy: BillingPolicy) => ({
 	},
 });
 
-let validate: ReturnType<Ajv2020["compile"]> | null = null;
+/** `schema/catalog/policy.v1.json`, compiled at build time (`bun schema/validators-build.ts`): nothing compiles at run time. */
+const validate: CompiledValidator = generatedPolicy;
 
 /**
  * A school's `catalog/policy.json` over the defaults. `overrides` is null/undefined (all defaults) or an object
@@ -45,10 +46,6 @@ let validate: ReturnType<Ajv2020["compile"]> | null = null;
 export const resolvePolicy = (overrides: unknown): BillingPolicy => {
 	if (overrides === null || overrides === undefined)
 		return structuredClone(DEFAULT_POLICY);
-	validate ??= new Ajv2020({
-		allErrors: true,
-		strict: false,
-	}).compile(policySchema);
 	if (!validate(overrides)) {
 		const why = (validate.errors ?? [])
 			.map((e) => {

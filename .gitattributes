@@ -20,3 +20,4 @@ packages/atm/schema/stripe/objects.clover.json linguist-generated=true
 packages/atm/schema/mapping/index.ts linguist-generated=true
 packages/atm/schema/duckdb/*.sql linguist-generated=true
 packages/atm/src/ledger/schemas.ts linguist-generated=true
+packages/atm/src/generated/** linguist-generated=true

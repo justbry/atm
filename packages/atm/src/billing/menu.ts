@@ -3,12 +3,11 @@
  * limits of the family service's `MenuSchema`; `validateMenu` adds the rules a schema cannot say (the family service's
  * `menuProblems`, plus the web editor's duplicate-name rules).
  */
-import {
-	Ajv2020,
-	type ErrorObject,
-	type ValidateFunction,
-} from "ajv/dist/2020.js";
-import menuSchema from "../../schema/catalog/menu.v1.json";
+import { menu as generatedMenuValidator } from "../generated/menu.validator.js";
+import type {
+	CompiledValidator,
+	ValidationErrorObject,
+} from "../ledger/compiled-validator.js";
 import { commodityProblems } from "./commodity.js";
 import type { Menu, MenuTier, MenuValidation } from "./types.js";
 
@@ -32,13 +31,8 @@ export const MAX_LINE_TOTAL = 99_999_999;
 export const quantitiesOf = (tier: MenuTier): readonly number[] =>
 	tier.quantities ?? [1];
 
-let compiled: ValidateFunction | null = null;
-const validator = (): ValidateFunction => {
-	compiled ??= new Ajv2020({ allErrors: true, strict: false }).compile(
-		menuSchema,
-	);
-	return compiled;
-};
+/** `schema/catalog/menu.v1.json`, compiled at build time (`bun schema/validators-build.ts`): nothing compiles at run time. */
+const validator = (): CompiledValidator => generatedMenuValidator;
 
 const isObj = (v: unknown): v is Record<string, unknown> =>
 	typeof v === "object" && v !== null && !Array.isArray(v);
@@ -73,7 +67,7 @@ function trimmed(input: unknown): unknown {
 	};
 }
 
-const pathOf = (e: ErrorObject): string => {
+const pathOf = (e: ValidationErrorObject): string => {
 	const base = e.instancePath.split("/").slice(1).join(".");
 	const extra =
 		e.keyword === "required"
